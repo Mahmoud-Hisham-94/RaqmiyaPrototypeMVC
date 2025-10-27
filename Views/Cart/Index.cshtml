@@ -1,0 +1,190 @@
+@model ITI_Raqmiya_MVC.ViewModels.Cart.CartViewModel
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">Shopping Cart</h1>
+        @if (Model.Items.Any())
+        {
+            <form asp-action="ClearCart" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to clear your cart?')">
+                    <i class="fas fa-trash me-2"></i>Clear Cart
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Items.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card glass-effect">
+                    <div class="card-body">
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="row align-items-center mb-4 pb-4 border-bottom">
+                                <div class="col-md-2">
+                                    @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                    {
+                                        <img src="@item.ProductImageUrl" class="img-fluid rounded" alt="@item.ProductName" style="height: 80px; object-fit: cover;">
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                                            <i class="fas fa-image fa-2x text-muted"></i>
+                                        </div>
+                                    }
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <h5 class="text-white mb-1">@item.ProductName</h5>
+                                    <p class="text-light-gray small mb-0">by @item.CreatorUsername</p>
+                                </div>
+                                
+                                <div class="col-md-2">
+                                    <span class="text-primary fw-bold">@item.UnitPrice.ToString("C")</span>
+                                </div>
+                                
+                                <div class="col-md-2">
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-secondary btn-sm" type="button" onclick="updateQuantity(@item.Id, @(item.Quantity - 1))">-</button>
+                                        <input type="number" class="form-control form-control-sm text-center" value="@item.Quantity" min="1" max="99" id="quantity-@item.Id">
+                                        <button class="btn btn-outline-secondary btn-sm" type="button" onclick="updateQuantity(@item.Id, @(item.Quantity + 1))">+</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-white fw-bold">@item.TotalPrice.ToString("C")</span>
+                                        <form asp-action="RemoveItem" method="post" class="d-inline ms-2">
+                                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Remove this item?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card glass-effect">
+                    <div class="card-body">
+                        <h5 class="text-white mb-3">Order Summary</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-light-gray">Subtotal (@Model.TotalItems items)</span>
+                            <span class="text-white">@Model.Subtotal.ToString("C")</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-light-gray">Tax (10%)</span>
+                            <span class="text-white">@Model.Tax.ToString("C")</span>
+                        </div>
+                        
+                        <hr class="border-secondary">
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-white fw-bold">Total</span>
+                            <span class="text-primary fw-bold fs-5">@Model.Total.ToString("C")</span>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="/Checkout" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+                            </a>
+                            <a href="/Products" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
+            <h3 class="text-white">Your cart is empty</h3>
+            <p class="text-light-gray">Add some products to get started!</p>
+            <a href="/Products" class="btn btn-primary mt-3">
+                <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+            </a>
+        </div>
+    }
+</div>
+
+<script>
+    function updateQuantity(cartItemId, newQuantity) {
+        if (newQuantity < 1) {
+            if (confirm('Remove this item from cart?')) {
+                fetch('/Cart/UpdateQuantity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({
+                        cartItemId: cartItemId,
+                        quantity: 0
+                    })
+                }).then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+            return;
+        }
+
+        fetch('/Cart/UpdateQuantity', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify({
+                cartItemId: cartItemId,
+                quantity: newQuantity
+            })
+        }).then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+
+    // Update quantity when input changes
+    document.querySelectorAll('input[id^="quantity-"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const cartItemId = this.id.split('-')[1];
+            const newQuantity = parseInt(this.value);
+            updateQuantity(cartItemId, newQuantity);
+        });
+    });
+</script>

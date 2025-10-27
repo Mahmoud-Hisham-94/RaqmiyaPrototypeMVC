@@ -1,0 +1,65 @@
+﻿@model IEnumerable<Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-white">My Orders</h1>
+        <a href="/Products" class="btn btn-outline-light">
+            <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="fas fa-shopping-bag fa-3x mb-3"></i>
+            <h4>No orders yet</h4>
+            <p>Start shopping to see your orders here.</p>
+            <a href="/Products" class="btn btn-primary">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var order in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card glass-effect h-100">
+                        @if (!string.IsNullOrEmpty(order.Product?.CoverImageUrl))
+                        {
+                            <img src="@order.Product.CoverImageUrl" class="card-img-top" alt="@order.Product.Name" style="height: 200px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        }
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-white">@(order.Product?.Name ?? "Product #@order.ProductId")</h5>
+                            <p class="text-light-gray small mb-2">
+                                <i class="fas fa-calendar me-1"></i>@order.OrderedAt.ToString("MMM dd, yyyy")
+                            </p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-@(order.PaymentStatus == "completed" ? "success" : order.PaymentStatus == "pending" ? "warning" : "danger")">
+                                    @order.PaymentStatus.ToUpper()
+                                </span>
+                            </div>
+
+                            <div class="mt-auto d-grid gap-2">
+                                <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-primary">
+                                    <i class="fas fa-eye me-2"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,52 @@
+﻿@model ITI_Raqmiya_MVC.Models.Product
+
+
+<h2>@ViewBag.Title Product</h2>
+
+<form asp-action="Create" method="post">
+    <div>
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+    <div>
+        <label asp-for="Price"></label>
+        <input asp-for="Price" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Currency"></label>
+        <input asp-for="Currency" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="ProductType"></label>
+        <input asp-for="ProductType" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="CoverImageUrl"></label>
+        <input asp-for="CoverImageUrl" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="PreviewVideoUrl"></label>
+        <input asp-for="PreviewVideoUrl" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Permalink"></label>
+        <input asp-for="Permalink" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="IsPublic"></label>
+        <input asp-for="IsPublic" type="checkbox" />
+    </div>
+    <div>
+        <label asp-for="Status"></label>
+        <select asp-for="Status" class="form-control">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+</form>
