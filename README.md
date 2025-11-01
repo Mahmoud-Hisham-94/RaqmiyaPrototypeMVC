@@ -16,6 +16,36 @@ A comprehensive digital marketplace platform built with ASP.NET Core MVC, design
 
 Raqmiya is a feature-rich digital marketplace that enables content creators to sell digital products including downloads, courses, software licenses, and subscriptions. The platform provides secure authentication, product management, shopping cart functionality, order processing, and an intuitive user interface.
 
+## 📸 Screenshots
+
+<div align="center">
+
+### Product Catalog
+![Product Catalog](wwwroot/Screenshots/Screenshot%202025-11-01%20200334.png)
+
+### Product Details
+![Product Details](wwwroot/Screenshots/Screenshot%202025-11-01%20200444.png)
+
+### Product Listing
+![Product Listing](wwwroot/Screenshots/Screenshot%202025-11-01%20200513.png)
+
+### Categories View
+![Categories View](wwwroot/Screenshots/Screenshot%202025-11-01%20200757.png)
+
+### Order Management
+![Order Management](wwwroot/Screenshots/Screenshot%202025-11-01%20200948.png)
+
+### Orders List
+![Orders List](wwwroot/Screenshots/Screenshot%202025-11-01%20201103.png)
+
+### User Authentication
+![User Authentication](wwwroot/Screenshots/Screenshot%202025-11-01%20201203.png)
+
+### Dashboard
+![Dashboard](wwwroot/Screenshots/Screenshot%202025-11-01%20201243.png)
+
+</div>
+
 ## ✨ Key Features
 
 ### 🔐 Authentication & User Management
